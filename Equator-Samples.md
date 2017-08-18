@@ -27,22 +27,33 @@ Header
 Sample Uuid a text string NULL delimited Total length 33.
 
 ```
+// Size is 44 without sample file name.
+struct ROLIInstrumentSample {
+  unsigned int Unknown1;
+  unsigned int Unknown2;
+  unsigned int Unknown3; // Velocity? (127 in most) 
+  string SampleFileName; // NULL delimited.
+  unsigned int Unknown4;
+  unsigned int Unknown5;
+  unsigned int Unknown6;
+  unsigned int Unknown7;
+  unsigned int Unknown8;
+  unsigned int Unknown9;
+  unsigned int Unknown10;
+  unsigned int Unknown11;
+};
+
 struct ROLIInstrument {
   char ROLI[4]; // ROLI
   unsigned int Version; // 1
   char Uuid[33]; // [UUID on wikipedia.](https://en.wikipedia.org/wiki/Universally_unique_identifier)
-  ROLIInstrumentSample[ (TotalFileSize - 41) / ((44 * SampleCount) + TotalSumFileNameLengths) ]; // Yeah... basically just parse the file looking for NULL terminated sample file name. Keep reading data until you have nothing left to read.
-}
+  ROLIInstrumentSample Samples[8] <optimize=false>;
+};
 
-// Size is 44 without sample file name.
-struct ROLIInstrumentSample {
-  string SampleFileName; // NULL delimited.
-  unsigned int Unknown1;
-  unsigned int Unknown2; // Velocity? (127 in most) 
-  unsigned int Unknown2; // Velocity? (127 in most) 
-}
+ROLIInstrument a;
 ```
 
-Every sample record appears to end with this so far. ```00 00 80 3F```
-
 Sample record data without filename appears to be consistently 44 bytes in length and that is all the data in the file.
+The first sample is the one that is used for the waveform to show on sample drop down UI.
+
+When a sample is played, the same waveform will be used when bending/changing pitch.
